@@ -1,0 +1,444 @@
+{
+ "tables": {
+  "fb_ads_clean": {
+   "file": "fb_ads_clean.csv",
+   "grain": "một dòng là một quảng cáo trong một ngày (theo dòng của file xuất Ads Manager), không khử trùng",
+   "date_column": "date",
+   "derived_from": [
+    "FB_Ads_Report_YYYY-MM-DD.xlsx: Data (29 file)"
+   ],
+   "built_by": "etl_fb_ads_clean.py"
+  }
+ },
+ "joins": [],
+ "metrics": [
+  {
+   "id": "spent",
+   "label": "Tiền chi quảng cáo",
+   "table": "fb_ads_clean",
+   "agg": "sum",
+   "column": "spent",
+   "filters": [],
+   "computable": true
+  },
+  {
+   "id": "impr",
+   "label": "Lượt hiển thị",
+   "table": "fb_ads_clean",
+   "agg": "sum",
+   "column": "impressions",
+   "filters": [],
+   "computable": true
+  },
+  {
+   "id": "impr_k",
+   "label": "Nghìn lượt hiển thị",
+   "table": "fb_ads_clean",
+   "agg": "sum",
+   "column": "impr_k",
+   "filters": [],
+   "computable": true
+  },
+  {
+   "id": "clicks",
+   "label": "Link clicks",
+   "table": "fb_ads_clean",
+   "agg": "sum",
+   "column": "link_clicks",
+   "filters": [],
+   "computable": true
+  },
+  {
+   "id": "msgs",
+   "label": "Số tin nhắn",
+   "table": "fb_ads_clean",
+   "agg": "sum",
+   "column": "messaging",
+   "filters": [],
+   "computable": true
+  },
+  {
+   "id": "cost_per_msg",
+   "label": "Chi phí mỗi tin nhắn",
+   "agg": "ratio",
+   "numerator": "spent",
+   "denominator": "msgs",
+   "computable": true
+  },
+  {
+   "id": "cpm",
+   "label": "CPM",
+   "agg": "ratio",
+   "numerator": "spent",
+   "denominator": "impr_k",
+   "computable": true
+  },
+  {
+   "id": "ctr",
+   "label": "CTR",
+   "agg": "ratio",
+   "numerator": "clicks",
+   "denominator": "impr",
+   "computable": true
+  },
+  {
+   "id": "cpc",
+   "label": "Chi phí mỗi link click",
+   "agg": "ratio",
+   "numerator": "spent",
+   "denominator": "clicks",
+   "computable": true
+  },
+  {
+   "id": "msg_per_k",
+   "label": "Tin nhắn trên 1.000 lượt hiển thị",
+   "agg": "ratio",
+   "numerator": "msgs",
+   "denominator": "impr_k",
+   "computable": true
+  },
+  {
+   "id": "spent_tn",
+   "label": "spent_tn",
+   "table": "fb_ads_clean",
+   "agg": "sum",
+   "column": "spent",
+   "filters": [
+    {
+     "column": "objective",
+     "op": "==",
+     "value": "Tin nhắn"
+    }
+   ],
+   "computable": true
+  },
+  {
+   "id": "msgs_tn",
+   "label": "msgs_tn",
+   "table": "fb_ads_clean",
+   "agg": "sum",
+   "column": "messaging",
+   "filters": [
+    {
+     "column": "objective",
+     "op": "==",
+     "value": "Tin nhắn"
+    }
+   ],
+   "computable": true
+  },
+  {
+   "id": "spent_tt",
+   "label": "spent_tt",
+   "table": "fb_ads_clean",
+   "agg": "sum",
+   "column": "spent",
+   "filters": [
+    {
+     "column": "objective",
+     "op": "==",
+     "value": "Tương tác"
+    }
+   ],
+   "computable": true
+  },
+  {
+   "id": "msgs_tt",
+   "label": "msgs_tt",
+   "table": "fb_ads_clean",
+   "agg": "sum",
+   "column": "messaging",
+   "filters": [
+    {
+     "column": "objective",
+     "op": "==",
+     "value": "Tương tác"
+    }
+   ],
+   "computable": true
+  },
+  {
+   "id": "cost_per_msg_tn",
+   "label": "Chi phí mỗi tin nhắn, chiến dịch Tin nhắn",
+   "agg": "ratio",
+   "numerator": "spent_tn",
+   "denominator": "msgs_tn",
+   "computable": true
+  },
+  {
+   "id": "cost_per_msg_tt",
+   "label": "Chi phí mỗi tin nhắn, chiến dịch Tương tác",
+   "agg": "ratio",
+   "numerator": "spent_tt",
+   "denominator": "msgs_tt",
+   "computable": true
+  }
+ ],
+ "quality_flags": [
+  "Conversions, Conversion values, Cost per conversion bằng 0 ở cả 1.273 dòng: không tính được CPA, ROAS.",
+  "CPC (All) dùng mẫu số Clicks (all) không có trong file: dashboard tự tính chi phí mỗi link click.",
+  "Reach không cộng được qua ngày và quảng cáo: không dùng.",
+  "57 dòng không có lượt hiển thị vẫn ghi 62 tin nhắn (ghi nhận trễ): đang giữ, chờ người dùng quyết."
+ ],
+ "unmapped_metrics": [
+  {
+   "id": "roas",
+   "reason": "Conversion values bằng 0 ở mọi dòng",
+   "proxy_suggested": "chi phí mỗi tin nhắn"
+  },
+  {
+   "id": "reach_total",
+   "reason": "Reach không cộng dồn được",
+   "proxy_suggested": "lượt hiển thị"
+  }
+ ],
+ "cubes": {
+  "ads": {
+   "table": "fb_ads_clean",
+   "dims": {
+    "date": "date",
+    "week": "week",
+    "branch": "branch",
+    "product_line": "product_line",
+    "objective": "objective",
+    "campaign": "campaign",
+    "adset": "adset"
+   },
+   "measures": {
+    "spent": {
+     "agg": "sum",
+     "column": "spent",
+     "filters": []
+    },
+    "impr": {
+     "agg": "sum",
+     "column": "impressions",
+     "filters": []
+    },
+    "impr_k": {
+     "agg": "sum",
+     "column": "impr_k",
+     "filters": []
+    },
+    "clicks": {
+     "agg": "sum",
+     "column": "link_clicks",
+     "filters": []
+    },
+    "msgs": {
+     "agg": "sum",
+     "column": "messaging",
+     "filters": []
+    },
+    "spent_tn": {
+     "agg": "sum",
+     "column": "spent",
+     "filters": [
+      {
+       "column": "objective",
+       "op": "==",
+       "value": "Tin nhắn"
+      }
+     ]
+    },
+    "msgs_tn": {
+     "agg": "sum",
+     "column": "messaging",
+     "filters": [
+      {
+       "column": "objective",
+       "op": "==",
+       "value": "Tin nhắn"
+      }
+     ]
+    },
+    "spent_tt": {
+     "agg": "sum",
+     "column": "spent",
+     "filters": [
+      {
+       "column": "objective",
+       "op": "==",
+       "value": "Tương tác"
+      }
+     ]
+    },
+    "msgs_tt": {
+     "agg": "sum",
+     "column": "messaging",
+     "filters": [
+      {
+       "column": "objective",
+       "op": "==",
+       "value": "Tương tác"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "cube_scalar_map": {
+  "ads.spent": "spent",
+  "ads.impr": "impr",
+  "ads.impr_k": "impr_k",
+  "ads.clicks": "clicks",
+  "ads.msgs": "msgs",
+  "ads.spent_tn": "spent_tn",
+  "ads.msgs_tn": "msgs_tn",
+  "ads.spent_tt": "spent_tt",
+  "ads.msgs_tt": "msgs_tt"
+ },
+ "metric_docs": {
+  "spent": {
+   "meaning": "Đã tiêu bao nhiêu tiền quảng cáo trong khoảng đang xem.",
+   "definition_text": "Cộng cột Spent (VND) của mọi dòng trong bảng gộp 29 file, theo khoảng ngày và bộ lọc đang chọn.",
+   "self_check": "Trong file FB_Ads_Tong_hop.xlsx, dùng SUMIFS cột Spent theo khoảng ngày ở cột Reporting starts. Toàn bộ dữ liệu phải ra 56.482.442.",
+   "known_limits": [
+    "Số do Facebook xuất, không gồm thuế VAT nếu có"
+   ],
+   "definition_status": "approved"
+  },
+  "impr": {
+   "meaning": "Quảng cáo được hiển thị bao nhiêu lần.",
+   "definition_text": "Cộng cột Impressions của mọi dòng trong khoảng ngày và bộ lọc đang chọn. Một người xem nhiều lần được đếm nhiều lần.",
+   "self_check": "SUMIFS cột Impressions theo khoảng ngày. Toàn bộ dữ liệu ra 1.019.297.",
+   "known_limits": [],
+   "definition_status": "approved"
+  },
+  "impr_k": {
+   "meaning": "Lượt hiển thị tính theo đơn vị nghìn, dùng làm mẫu số của CPM.",
+   "definition_text": "Cộng cột Impressions rồi chia 1.000, trong khoảng ngày và bộ lọc đang chọn.",
+   "self_check": "SUMIFS cột Impressions rồi chia 1000. Toàn bộ ra 1.019,297.",
+   "known_limits": [],
+   "definition_status": "approved"
+  },
+  "clicks": {
+   "meaning": "Bao nhiêu lượt bấm vào liên kết của quảng cáo.",
+   "definition_text": "Cộng cột Link clicks trong khoảng ngày và bộ lọc đang chọn.",
+   "self_check": "SUMIFS cột Link clicks theo khoảng ngày. Toàn bộ ra 9.321.",
+   "known_limits": [
+    "Không gồm các loại click khác (bấm ảnh, bấm tên trang)"
+   ],
+   "definition_status": "approved"
+  },
+  "msgs": {
+   "meaning": "Bao nhiêu cuộc trò chuyện tin nhắn quảng cáo mang về, kết quả chính của tài khoản.",
+   "definition_text": "Cộng cột Messaging của mọi dòng trong khoảng ngày và bộ lọc đang chọn, kể cả các dòng không có lượt hiển thị (tin nhắn ghi nhận trễ).",
+   "self_check": "SUMIFS cột Messaging theo khoảng ngày. Toàn bộ ra 2.411.",
+   "known_limits": [
+    "62 tin nhắn nằm ở dòng không có lượt hiển thị trong ngày đó"
+   ],
+   "definition_status": "approved"
+  },
+  "cost_per_msg": {
+   "meaning": "Trung bình tốn bao nhiêu tiền để có một tin nhắn. Thấp là tốt.",
+   "definition_text": "Tổng Spent chia tổng Messaging trên bảng gộp, tổng chia tổng sau khi lọc theo khoảng ngày và bộ lọc; dưới 5 tin nhắn thì ghi mẫu nhỏ.",
+   "self_check": "SUMIFS Spent chia SUMIFS Messaging cùng điều kiện. Toàn bộ: 56.482.442 / 2.411 = 23.427.",
+   "known_limits": [
+    "Chiến dịch Tương tác không nhắm tin nhắn nên chi phí mỗi tin nhắn cao là đương nhiên"
+   ],
+   "definition_status": "approved"
+  },
+  "cpm": {
+   "meaning": "Giá mua 1.000 lượt hiển thị. Thấp là tốt.",
+   "definition_text": "Tổng Spent chia (tổng Impressions / 1.000), tổng chia tổng sau khi lọc; dưới 1.000 lượt hiển thị thì ghi mẫu nhỏ.",
+   "self_check": "SUMIFS Spent chia SUMIFS Impressions rồi nhân 1000. Toàn bộ: 56.482.442 / 1.019,297 = 55.413.",
+   "known_limits": [
+    "Không lấy trung bình cột CPM có sẵn vì cột đó là tỷ lệ từng dòng"
+   ],
+   "definition_status": "approved"
+  },
+  "ctr": {
+   "meaning": "Cứ 100 lượt hiển thị có bao nhiêu lượt bấm link. Cao là tốt.",
+   "definition_text": "Tổng Link clicks chia tổng Impressions, tổng chia tổng sau khi lọc; dưới 1.000 lượt hiển thị thì ghi mẫu nhỏ.",
+   "self_check": "SUMIFS Link clicks chia SUMIFS Impressions. Toàn bộ: 9.321 / 1.019.297 = 0,91%.",
+   "known_limits": [
+    "Không lấy trung bình cột CTR có sẵn"
+   ],
+   "definition_status": "approved"
+  },
+  "cpc": {
+   "meaning": "Trung bình tốn bao nhiêu tiền cho một lượt bấm link. Thấp là tốt.",
+   "definition_text": "Tổng Spent chia tổng Link clicks, tổng chia tổng sau khi lọc; dưới 10 link click thì ghi mẫu nhỏ.",
+   "self_check": "SUMIFS Spent chia SUMIFS Link clicks. Toàn bộ: 56.482.442 / 9.321 = 6.060.",
+   "known_limits": [
+    "Khác cột CPC (All) của Facebook vì cột đó chia cho mọi loại click"
+   ],
+   "definition_status": "approved"
+  },
+  "msg_per_k": {
+   "meaning": "Cứ 1.000 lượt hiển thị thì có bao nhiêu tin nhắn. Cao là tốt.",
+   "definition_text": "Tổng Messaging chia (tổng Impressions / 1.000), tổng chia tổng sau khi lọc; dưới 1.000 lượt hiển thị thì ghi mẫu nhỏ.",
+   "self_check": "SUMIFS Messaging chia SUMIFS Impressions rồi nhân 1000. Toàn bộ: 2.411 / 1.019,297 = 2,37.",
+   "known_limits": [],
+   "definition_status": "approved"
+  },
+  "spent_tn": {
+   "meaning": "Tiền chi cho các chiến dịch có mục tiêu Tin nhắn.",
+   "definition_text": "Cộng cột Spent của các dòng có Objective là Messages (Tin nhắn), trong khoảng ngày và bộ lọc đang chọn.",
+   "self_check": "SUMIFS cột Spent với Objective = Messages theo khoảng ngày. Toàn bộ ra 36.245.093.",
+   "known_limits": [],
+   "definition_status": "approved"
+  },
+  "msgs_tn": {
+   "meaning": "Tin nhắn từ các chiến dịch có mục tiêu Tin nhắn.",
+   "definition_text": "Cộng cột Messaging của các dòng có Objective là Messages (Tin nhắn), trong khoảng ngày và bộ lọc đang chọn.",
+   "self_check": "SUMIFS cột Messaging với Objective = Messages. Toàn bộ ra 1.945.",
+   "known_limits": [],
+   "definition_status": "approved"
+  },
+  "spent_tt": {
+   "meaning": "Tiền chi cho các chiến dịch có mục tiêu Tương tác.",
+   "definition_text": "Cộng cột Spent của các dòng có Objective là Engagement (Tương tác), trong khoảng ngày và bộ lọc đang chọn.",
+   "self_check": "SUMIFS cột Spent với Objective = Engagement. Toàn bộ ra 20.197.638.",
+   "known_limits": [],
+   "definition_status": "approved"
+  },
+  "msgs_tt": {
+   "meaning": "Tin nhắn từ các chiến dịch có mục tiêu Tương tác.",
+   "definition_text": "Cộng cột Messaging của các dòng có Objective là Engagement (Tương tác), trong khoảng ngày và bộ lọc đang chọn.",
+   "self_check": "SUMIFS cột Messaging với Objective = Engagement. Toàn bộ ra 465.",
+   "known_limits": [],
+   "definition_status": "approved"
+  },
+  "cost_per_msg_tn": {
+   "meaning": "Mỗi tin nhắn từ chiến dịch Tin nhắn tốn bao nhiêu. Thấp là tốt.",
+   "definition_text": "Tổng Spent chia tổng Messaging, chỉ tính các dòng có Objective là Messages, tổng chia tổng sau khi lọc; dưới 5 tin nhắn ghi mẫu nhỏ.",
+   "self_check": "SUMIFS Spent chia SUMIFS Messaging, cùng điều kiện Objective = Messages. Toàn bộ: 36.245.093 / 1.945 = 18.635.",
+   "known_limits": [],
+   "definition_status": "approved"
+  },
+  "cost_per_msg_tt": {
+   "meaning": "Mỗi tin nhắn từ chiến dịch Tương tác tốn bao nhiêu. Chiến dịch này không nhắm tin nhắn nên cao hơn là bình thường.",
+   "definition_text": "Tổng Spent chia tổng Messaging, chỉ tính các dòng có Objective là Engagement, tổng chia tổng sau khi lọc; dưới 5 tin nhắn ghi mẫu nhỏ.",
+   "self_check": "SUMIFS Spent chia SUMIFS Messaging, cùng điều kiện Objective = Engagement. Toàn bộ: 20.197.638 / 465 = 43.436.",
+   "known_limits": [
+    "Tin nhắn không phải mục tiêu chính của chiến dịch Tương tác"
+   ],
+   "definition_status": "approved"
+  }
+ },
+ "dim_docs": {
+  "date": {
+   "definition_text": "Ngày lấy từ cột Reporting starts của từng dòng (trùng ngày trong tên file)."
+  },
+  "week": {
+   "definition_text": "Tuần bắt đầu từ thứ Hai, nhãn là chữ Tuần cộng ngày thứ Hai đầu tuần dạng dd/mm (ví dụ Tuần 21/09). Tuần 21/09 thiếu thứ Hai 21/09 (chưa có dữ liệu), tuần 19/10 chỉ có 19 và 20/10."
+  },
+  "branch": {
+   "definition_text": "Lấy từ tên chiến dịch (Campaign name): phần thứ hai giữa các dấu gạch dưới nếu là HEAD, Q2 hoặc Q7; tên bắt đầu bằng BR_ thành BR; tên không theo mẫu này (13_Campaigns Trung thu 2022) xếp vào HEAD."
+  },
+  "product_line": {
+   "definition_text": "Lấy từ mã số đầu tên chiến dịch: 01 Embrace of Tana, 03 Dreamy, 04 Breezy, 05 Thiết kế, 07 Hoa cắt cành, 08 Daily Flower, 10 Lan hồ điệp, 11 Hỗn hợp, 13 Chiến dịch dịp lễ, tiền tố BR thành Xây dựng thương hiệu."
+  },
+  "objective": {
+   "definition_text": "Cột Objective, đổi nhãn: Messages thành Tin nhắn, Engagement thành Tương tác, Reach thành Tiếp cận."
+  },
+  "campaign": {
+   "definition_text": "Cột Campaign name giữ nguyên."
+  },
+  "adset": {
+   "definition_text": "Cột Ad Set Name giữ nguyên (cùng tên ở hai chiến dịch vẫn là một nhóm khi gom)."
+  }
+ }
+}

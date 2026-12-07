@@ -1,0 +1,44 @@
+{
+  "intent_raw": "giờ tôi muốn build dashboard từ DL đã gộp (29 file báo cáo quảng cáo Facebook hằng ngày, 22/09 đến 20/10/2026)",
+  "stakeholder": {
+    "role": "Người quản lý ngân sách quảng cáo Facebook của shop hoa (giả định, người dùng chưa xác nhận)",
+    "group": "tactical",
+    "behaviour": "xem hằng tuần, khoảng 10 phút, trước khi chỉnh ngân sách chiến dịch cho tuần sau",
+    "feeling": "có số liệu từng ngày nhưng không biết tiền đang chảy vào đâu và chỗ nào ra tin nhắn rẻ",
+    "needs_verbs": ["quyết định dồn hay cắt ngân sách giữa các chiến dịch, dòng hoa, chi nhánh", "quyết định tắt hoặc làm mới nhóm quảng cáo có chi phí mỗi tin nhắn cao"],
+    "jtbd": "Khi chỉnh ngân sách cho tuần tới, tôi muốn thấy chiến dịch và nhóm quảng cáo nào ra tin nhắn rẻ nhất và đắt nhất, để dồn tiền vào chỗ hiệu quả."
+  },
+  "problem_type": "optimization",
+  "dashboard_type": "tactical",
+  "north_star": {
+    "metric": "cost_per_msg",
+    "candidates_considered": ["cost_per_msg", "msgs", "spent"],
+    "rationale": "Người dùng chọn trên thẻ quyết định ngày 06/12/2026. Conversions bằng 0 ở cả 1.273 dòng nên tin nhắn là kết quả thật duy nhất; chi phí mỗi tin nhắn trả lời câu hỏi tiền nên dồn vào đâu."
+  },
+  "growth_formulas": [
+    "Chi phí mỗi tin nhắn = CPM / Tin nhắn trên 1.000 lượt hiển thị (giá mua hiển thị chia hiệu quả biến hiển thị thành tin nhắn)",
+    "Chi phí mỗi tin nhắn = Tổng tiền chi theo nhóm / Tổng tin nhắn theo nhóm (góc phân bổ: chiến dịch, dòng hoa, chi nhánh)",
+    "Chi phí mỗi tin nhắn theo ngày (góc thời gian: xu hướng đắt lên hay rẻ đi)"
+  ],
+  "points_of_view": [
+    {"id": "allocation", "name": "Phân bổ ngân sách", "question": "Tiền đang dồn vào chiến dịch, dòng hoa, chi nhánh nào, và chỗ nào ra tin nhắn rẻ hay đắt?", "leading_metrics": ["spent", "msgs", "cost_per_msg"]},
+    {"id": "efficiency", "name": "Hiệu quả quảng cáo", "question": "Tin nhắn đắt là do mua hiển thị đắt (CPM) hay do quảng cáo ít người nhắn tin (tin nhắn trên 1.000 hiển thị, CTR)?", "leading_metrics": ["cpm", "msg_per_k", "ctr", "cpc"]},
+    {"id": "trend", "name": "Xu hướng theo thời gian", "question": "Chi phí mỗi tin nhắn đang tốt lên hay xấu đi so với kỳ trước?", "leading_metrics": ["cost_per_msg", "spent", "msgs"]}
+  ],
+  "interaction": {
+    "global_filters": [
+      {"dim": "date", "type": "date_range", "default": "14 ngày gần nhất (07/10 đến 20/10/2026)", "why": "xem hằng tuần và so với kỳ liền trước cùng độ dài; dữ liệu chỉ có 29 ngày nên chọn 14 ngày để kỳ trước (23/09 đến 06/10) nằm trọn trong dữ liệu"},
+      {"dim": "branch", "why": "ngân sách tách theo chi nhánh HEAD, Q2, Q7 và nhóm BR"},
+      {"dim": "product_line", "why": "quyết định dồn tiền cho dòng hoa nào"},
+      {"dim": "objective", "why": "chiến dịch Tin nhắn và Tương tác có mục tiêu khác nhau, cần xem riêng để so công bằng"}
+    ],
+    "field_parameters": [
+      {"pov": "allocation", "dimensions": ["campaign", "product_line", "branch", "objective"], "measures": ["cost_per_msg", "spent", "msgs", "ctr"], "why": "cùng câu hỏi 'tiền đi đâu, chỗ nào hiệu quả' hỏi qua 4 chiều"},
+      {"pov": "efficiency", "dimensions": ["product_line", "campaign", "branch"], "measures": ["cpm", "msg_per_k", "ctr", "cpc"], "why": "cùng câu hỏi 'vì sao đắt' hỏi qua nhiều chỉ số con"}
+    ],
+    "no_filter_reason": null
+  },
+  "update_frequency": "weekly",
+  "time_range": "22/09 đến 20/10/2026 (29 ngày), thêm một file mỗi ngày",
+  "open_questions": ["Người xem chính là ai: người chạy quảng cáo hay chủ shop?", "Ba ngày Chủ nhật ít dòng là do tắt quảng cáo hay xuất file thiếu?"]
+}

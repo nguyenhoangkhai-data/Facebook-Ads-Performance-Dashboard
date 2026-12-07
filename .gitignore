@@ -1,0 +1,6 @@
+# Dữ liệu thô
+data/
+
+# Bảng gộp từ dữ liệu thô
+01_merge/FB_Ads_Tong_hop.xlsx
+
